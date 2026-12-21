@@ -128,7 +128,20 @@ El texto **sigue a la voz**: cada frase aparece cuando empieza a decirse y se va
 3. Los datos exactos que aparecen en pantalla: nombres de productos, precios (normal y oferta), fechas, nombres de locales, @cuentas.
 4. Opcional: el guion o las palabras clave que quiere destacar.
 
-## 9. Flujo paso a paso (objetivo: 15-20 min con render)
+## 9. Herramientas (probadas)
+
+- **Transcripción:** `faster-whisper` con el modelo `small`, `compute_type="int8"` y 4 hilos: 2:45 de audio en ~86 s.
+  - Descargar el modelo con `HF_HUB_DISABLE_XET=1` (el entorno "ryson" permite huggingface.co y us.aws.cdn.hf.co).
+  - Pasar el audio como numpy decodificado con ffmpeg (16 kHz mono): la versión de PyAV instalada falla con `metadata_errors`.
+  - Usar `initial_prompt` con el glosario de abajo, porque confunde los nombres propios.
+- **Recorte de la persona** (texto detrás): `rembg` con la sesión `u2net_human_seg`, solo la máscara: ~0,33 s por fotograma a 1080x1920. Úsalo solo en el gancho.
+- **Gráficos:** Pillow (texto, sombras, tarjetas). **Montaje y render:** ffmpeg.
+- El texto en pantalla **no es la transcripción literal**: es una versión resumida en palabras clave de lo que dice (dice "voy a salirme un poquito del personaje" y en pantalla va "HOY ME SALGO DEL / PERSONAJE"). Escríbelo a mano a partir de la transcripción.
+
+### Glosario (nombres que aparecen en las referencias)
+FITLAB, @FITLABEC, Cumbayá, Río Amazonas, Plaza Solanda, Los Chillos, San Rafael, Sur de Quito, Ocassio (@ocassio_studio), Zona InBody, Carnivor, Jetfuel, Golden Naturals, Nutrex, GAT Sport, Combo Definición. Añadir los nombres nuevos que vayan saliendo.
+
+## 10. Flujo paso a paso (objetivo: 15-20 min con render)
 
 1. **Revisar material** (1 min): ffprobe, orientación y FPS; hoja de contactos a 1 fps.
 2. **Transcribir con marcas de tiempo por palabra** (2-3 min): faster-whisper, modelo `small`, idioma `es`.
